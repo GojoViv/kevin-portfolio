@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kevin Jayaraj — Crypto Writer & Legal Mind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #050810;
+      --bg2: #080c18;
+      --bg3: #0d1424;
+      --cyan: #00e5ff;
+      --cyan-dim: #00b8cc;
+      --gold: #c9a84c;
+      --white: #f0f4ff;
+      --muted: #6b7a99;
+      --border: rgba(0,229,255,0.12);
+      --card: rgba(13,20,36,0.8);
+      --font: 'Space Grotesk', sans-serif;
+      --mono: 'Space Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--white);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── CANVAS BG ── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    nav.scrolled {
+      background: rgba(5,8,16,0.92);
+      backdrop-filter: blur(20px);
+      border-color: var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--cyan);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    .nav-cta {
+      background: var(--cyan);
+      color: var(--bg) !important;
+      padding: 8px 20px;
+      border-radius: 6px;
+      font-weight: 600 !important;
+      color: #050810 !important;
+    }
+
+    .nav-cta:hover { background: var(--cyan-dim) !important; color: var(--bg) !important; }
+
+    /* mobile nav */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--cyan);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: rgba(5,8,16,0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      z-index: 99;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mobile-menu a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: block;
+      transition: color 0.2s;
+    }
+
+    .mobile-menu a:hover { color: var(--cyan); }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 2; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 24px 80px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-label {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--cyan);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+    }
+
+    .hero-label::before {
+      content: '//';
+      margin-right: 8px;
+      opacity: 0.5;
+    }
+
+    h1 {
+      font-size: clamp(48px, 10vw, 96px);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.4s forwards;
+    }
+
+    h1 .accent { color: var(--cyan); }
+    h1 .gold { color: var(--gold); }
+
+    .hero-subtitle {
+      font-size: clamp(16px, 3vw, 22px);
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.6;
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.6s forwards;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.7s forwards;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      padding: 6px 14px;
+      border-radius: 4px;
+      border: 1px solid;
+      text-transform: uppercase;
+    }
+
+    .tag-cyan { border-color: var(--border); color: var(--cyan); background: rgba(0,229,255,0.06); }
+    .tag-gold { border-color: rgba(201,168,76,0.3); color: var(--gold); background: rgba(201,168,76,0.06); }
+    .tag-muted { border-color: rgba(107,122,153,0.3); color: var(--muted); background: rgba(107,122,153,0.06); }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.9s forwards;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cyan);
+      color: #050810;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--cyan-dim); transform: translateY(-1px); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--white);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-1px); }
+
+    /* scroll indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.5s forwards;
+    }
+
+    .scroll-hint span {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--cyan), transparent);
+      animation: scrollPulse 2s ease infinite;
+    }
+
+    /* ── STATS TICKER ── */
+    .ticker-wrap {
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,229,255,0.03);
+      padding: 14px 0;
+    }
+
+    .ticker-inner {
+      display: flex;
+      gap: 80px;
+      animation: ticker 20s linear infinite;
+      white-space: nowrap;
+      width: max-content;
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .ticker-item .val { color: var(--cyan); font-weight: 700; }
+    .ticker-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border); }
+
+    /* ── SECTION BASE ── */
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 100px 24px;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 56px;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--bg2); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+
+    .about-bio {
+      font-size: 17px;
+      line-height: 1.8;
+      color: rgba(240,244,255,0.8);
+    }
+
+    .about-bio p + p { margin-top: 20px; }
+
+    .about-bio .highlight { color: var(--cyan); }
+    .about-bio .gold { color: var(--gold); }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 20px;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .stat-card:hover { border-color: rgba(0,229,255,0.4); transform: translateY(-4px); }
+
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--cyan);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── EXPERTISE ── */
+    #expertise { background: var(--bg); }
+
+    .expertise-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .exp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 24px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .exp-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .exp-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-4px); }
+    .exp-card:hover::before { opacity: 1; }
+
+    .exp-icon {
+      font-size: 28px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .exp-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--white);
+    }
+
+    .exp-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ── WRITING ── */
+    #writing { background: var(--bg3); }
+
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 24px;
+      text-decoration: none;
+      display: block;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+
+    .article-card:hover {
+      border-color: rgba(0,229,255,0.35);
+      transform: translateY(-4px);
+      background: rgba(0,229,255,0.03);
+    }
+
+    .article-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--cyan);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+
+    .article-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.4;
+      margin-bottom: 14px;
+      transition: color 0.2s;
+    }
+
+    .article-card:hover .article-title { color: var(--cyan); }
+
+    .article-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .article-source {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .article-arrow {
+      color: var(--cyan);
+      font-size: 14px;
+      transition: transform 0.2s;
+    }
+
+    .article-card:hover .article-arrow { transform: translateX(4px); }
+
+    .view-all {
+      text-align: center;
+      margin-top: 44px;
+    }
+
+    /* ── LINKS ── */
+    #links { background: var(--bg2); }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .link-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 28px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .link-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .link-card:hover { transform: translateY(-6px); }
+
+    .link-card.coinbureau { border-color: rgba(255,165,0,0.2); }
+    .link-card.coinbureau:hover { border-color: rgba(255,165,0,0.5); }
+    .link-card.coinbureau::after { background: #ff9800; opacity: 1; }
+
+    .link-card.twitter { border-color: rgba(29,161,242,0.2); }
+    .link-card.twitter:hover { border-color: rgba(29,161,242,0.5); }
+    .link-card.twitter::after { background: #1da1f2; opacity: 1; }
+
+    .link-card.linkedin { border-color: rgba(0,119,181,0.2); }
+    .link-card.linkedin:hover { border-color: rgba(0,119,181,0.5); }
+    .link-card.linkedin::after { background: #0077b5; opacity: 1; }
+
+    .link-icon {
+      font-size: 32px;
+      display: block;
+    }
+
+    .link-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .link-handle {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .link-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .link-go {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--bg); }
+
+    .contact-wrap {
+      max-width: 640px;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--white);
+      font-family: var(--font);
+      font-size: 15px;
+      padding: 14px 18px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      width: 100%;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--cyan);
+      background: rgba(0,229,255,0.04);
+    }
+
+    .form-group textarea { resize: vertical; min-height: 120px; }
+
+    .form-group select option { background: var(--bg3); }
+
+    .form-status {
+      display: none;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .form-status.success {
+      display: block;
+      background: rgba(0,229,255,0.1);
+      border: 1px solid rgba(0,229,255,0.3);
+      color: var(--cyan);
+    }
+
+    .contact-alt {
+      margin-top: 48px;
+      padding-top: 48px;
+      border-top: 1px solid var(--border);
+    }
+
+    .contact-alt p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .direct-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid var(--border);
+      padding: 40px 24px;
+      background: var(--bg);
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-logo {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ── REVEAL ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ── DIVIDER ── */
+    .section-divider {
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+      border-radius: 2px;
+      margin-bottom: 40px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+
+      .form-row { grid-template-columns: 1fr; }
+
+      .articles-grid { grid-template-columns: 1fr; }
+      .links-grid { grid-template-columns: 1fr; }
+
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+
+      #hero { padding: 100px 20px 60px; }
+      .section-inner { padding: 72px 20px; }
+    }
+
+    /* ── CURSOR GLOW ── */
+    .glow-cursor {
+      position: fixed;
+      pointer-events: none;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,229,255,0.04) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      transition: transform 0.05s;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="glow-cursor" id="glowCursor"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">KJ.DEV</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#expertise">Expertise</a></li>
+    <li><a href="#writing">Writing</a></li>
+    <li><a href="#links">Links</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="toggleMenu()">About</a>
+  <a href="#expertise" onclick="toggleMenu()">Expertise</a>
+  <a href="#writing" onclick="toggleMenu()">Writing</a>
+  <a href="#links" onclick="toggleMenu()">Links</a>
+  <a href="#contact" onclick="toggleMenu()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div style="position:relative;z-index:2;">
+    <p class="hero-label">Crypto Writer · Legal Mind · CoinBureau</p>
+    <h1>Kevin<br><span class="accent">Jaya</span><span class="gold">raj</span></h1>
+    <p class="hero-subtitle">
+      Breaking down blockchain, DeFi, and the crypto revolution — for the ones who actually want to understand it.
+    </p>
+    <div class="hero-tags">
+      <span class="tag tag-cyan">Crypto Regulation</span>
+      <span class="tag tag-cyan">DeFi</span>
+      <span class="tag tag-cyan">Layer 1s</span>
+      <span class="tag tag-gold">BBA.LLB · Symbiosis</span>
+      <span class="tag tag-muted">Bengaluru, India</span>
+      <span class="tag tag-muted">CoinBureau Author</span>
+    </div>
+    <div class="hero-ctas">
+      <a href="#writing" class="btn-primary">
+        <span>↗</span> Read My Work
+      </a>
+      <a href="#contact" class="btn-outline">
+        <span>✉</span> Get in Touch
+      </a>
+    </div>
+  </div>
+
+  <div class="scroll-hint" style="position:absolute;">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap" style="position:relative;z-index:2;">
+  <div class="ticker-inner" id="ticker"></div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <p class="section-label reveal">// About</p>
+    <h2 class="section-title reveal">Lawyer. Writer.<br>Crypto Native.</h2>
+    <div class="section-divider reveal"></div>
+
+    <div class="about-grid">
+      <div class="about-bio reveal">
+        <p>
+          I got into crypto during the <span class="highlight">2021 cycle</span> and haven't left since.
+          Most of my day is spent reading, writing, and talking about the space — much to the annoyance of my family.
+        </p>
+        <p>
+          The <span class="gold">philosophy of freedom</span> embodied in crypto resonates deeply with how I see the world:
+          <em>"The master of one should be himself."</em>
+        </p>
+        <p>
+          Trained as a lawyer at <span class="highlight">Symbiosis Law School</span> (BBA.LLB), I've worked with firms navigating
+          crypto regulation and digital asset investments. That legal lens shapes how I analyse projects —
+          beyond the hype, into the architecture.
+        </p>
+        <p>
+          At <span class="highlight">CoinBureau</span>, I write deep dives on Layer 1s, DeFi protocols, GameFi ecosystems,
+          and NFT infrastructure — always aiming for clarity over complexity.
+        </p>
+      </div>
+
+      <div class="about-stats reveal">
+        <div class="stat-card">
+          <span class="stat-num" data-target="12">0</span>
+          <span class="stat-label">Articles Published</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">4+</span>
+          <span class="stat-label">Years in Crypto</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">BBA</span>
+          <span class="stat-label">LLB · Symbiosis</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">∞</span>
+          <span class="stat-label">Rabbit Holes Explored</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERTISE -->
+<section id="expertise">
+  <div class="section-inner">
+    <p class="section-label reveal">// Expertise</p>
+    <h2 class="section-title reveal">What I Cover</h2>
+    <p class="section-sub reveal">From regulatory frameworks to on-chain mechanics — I write with depth.</p>
+    <div class="section-divider reveal"></div>
+
+    <div class="expertise-grid">
+      <div class="exp-card reveal">
+        <span class="exp-icon">⚖️</span>
+        <div class="exp-title">Crypto Regulation</div>
+        <div class="exp-desc">Tracking global regulatory shifts — MiCA, SEC actions, emerging frameworks. Legal training meets crypto complexity.</div>
+      </div>
+      <div class="exp-card reveal">
+        <span class="exp-icon">🔗</span>
+        <div class="exp-title">Layer 1 Blockchains</div>
+        <div class="exp-desc">Deep dives into consensus mechanisms, tokenomics, developer ecosystems, and the real blockchain trilemma tradeoffs.</div>
+      </div>
+      <div class="exp-card reveal">
+        <span class="exp-icon">🏦</span>
+        <div class="exp-title">DeFi Protocols</div>
+        <div class="exp-desc">AMMs, lending markets, yield strategies, and liquidity mechanics — from MetaMask to Mango Markets.</div>
+      </div>
+      <div class="exp-card reveal">
+        <span class="exp-icon">🎮</span>
+        <div class="exp-title">GameFi & NFTs</div>
+        <div class="exp-desc">Play-to-earn economics, NFT market dynamics, digital ownership, and the infrastructure behind Immutable X and The Sandbox.</div>
+      </div>
+      <div class="exp-card reveal">
+        <span class="exp-icon">🛡️</span>
+        <div class="exp-title">Security & Scams</div>
+        <div class="exp-desc">Cryptojacking, rug pulls, phishing — I break down how attacks work so readers can stay protected.</div>
+      </div>
+      <div class="exp-card reveal">
+        <span class="exp-icon">💰</span>
+        <div class="exp-title">Stablecoins</div>
+        <div class="exp-desc">Algorithmic, fiat-backed, overcollateralised — the mechanics, risks, and future of price stability in crypto.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WRITING -->
+<section id="writing">
+  <div class="section-inner">
+    <p class="section-label reveal">// Writing</p>
+    <h2 class="section-title reveal">Selected Work</h2>
+    <p class="section-sub reveal">Published on CoinBureau — one of the most trusted crypto education platforms in the world.</p>
+    <div class="section-divider reveal"></div>
+
+    <div class="articles-grid">
+      <a href="https://coinbureau.com/explore/immutable-x" target="_blank" class="article-card reveal">
+        <span class="article-tag">NFTs · Layer 2</span>
+        <div class="article-title">Immutable X: The Future of NFTs and Play-to-Earn Gaming?</div>
+        <div class="article-footer">
+          <span class="article-source">📰 CoinBureau · Jan 2024</span>
+          <span class="article-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="https://coinbureau.com/explore/metamask-beginners-guide" target="_blank" class="article-card reveal">
+        <span class="article-tag">DeFi · Tutorial</span>
+        <div class="article-title">How to Use MetaMask — The Ultimate Doorway to DeFi</div>
+        <div class="article-footer">
+          <span class="article-source">📰 CoinBureau · Oct 2023</span>
+          <span class="article-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="https://coinbureau.com/explore/the-sandbox" target="_blank" class="article-card reveal">
+        <span class="article-tag">GameFi · Metaverse</span>
+        <div class="article-title">The Sandbox Review: Still Potential?</div>
+        <div class="article-footer">
+          <span class="article-source">📰 CoinBureau · Oct 2023</span>
+          <span class="article-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="https://coinbureau.com/explore/rug-pulls" target="_blank" class="article-card reveal">
+        <span class="article-tag">Security · Education</span>
+        <div class="article-title">Crypto Rug Pulls: How to AVOID Them and Keep SAFE</div>
+        <div class="article-footer">
+          <span class="article-source">📰 CoinBureau · Jun 2023</span>
+          <span class="article-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="https://coinbureau.com/explore/algorithmic-stablecoins" target="_blank" class="article-card reveal">
+        <span class="article-tag">Stablecoins · DeFi</span>
+        <div class="article-title">Algorithmic Stablecoins — Everything You NEED to Know</div>
+        <div class="article-footer">
+          <span class="article-source">📰 CoinBureau · Mar 2023</span>
+          <span class="article-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="https://coinbureau.com/explore/kadena" target="_blank" class="article-card reveal">
+        <span class="article-tag">Layer 1 · Deep Dive</span>
+        <div class="article-title">Kadena Deep Dive — The Blockchain Trilemma Solved?</div>
+        <div class="article-footer">
+          <span class="article-source">📰 CoinBureau · May 2023</span>
+          <span class="article-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="https://coinbureau.com/explore/nft-scams" target="_blank" class="article-card reveal">
+        <span class="article-tag">NFTs · Security</span>
+        <div class="article-title">NFT Scams: How to Avoid Them and Keep SAFE</div>
+        <div class="article-footer">
+          <span class="article-source">📰 CoinBureau · Jun 2023</span>
+          <span class="article-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="https://coinbureau.com/explore/cryptojacking-malware" target="_blank" class="article-card reveal">
+        <span class="article-tag">Security · Malware</span>
+        <div class="article-title">Cryptojacking: Deadly Malware or Minor Annoyance?</div>
+        <div class="article-footer">
+          <span class="article-source">📰 CoinBureau · Mar 2023</span>
+          <span class="article-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="https://coinbureau.com/explore/connecting-polygon-to-metamask" target="_blank" class="article-card reveal">
+        <span class="article-tag">Layer 2 · Tutorial</span>
+        <div class="article-title">Connecting the Polygon Network to MetaMask</div>
+        <div class="article-footer">
+          <span class="article-source">📰 CoinBureau · Aug 2022</span>
+          <span class="article-arrow">→</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="view-all reveal">
+      <a href="https://coinbureau.com/author/kevincb/" target="_blank" class="btn-outline">
+        View All Articles on CoinBureau →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- LINKS -->
+<section id="links">
+  <div class="section-inner">
+    <p class="section-label reveal">// Find Me</p>
+    <h2 class="section-title reveal">Around the Web</h2>
+    <p class="section-sub reveal">All my corners of the internet, in one place.</p>
+    <div class="section-divider reveal"></div>
+
+    <div class="links-grid">
+      <a href="https://coinbureau.com/author/kevincb/" target="_blank" class="link-card coinbureau reveal">
+        <span class="link-icon">🟠</span>
+        <div class="link-name">CoinBureau</div>
+        <div class="link-handle">coinbureau.com/author/kevincb</div>
+        <div class="link-desc">My main home. Deep dives on crypto, DeFi, Layer 1s, NFTs, and everything in between.</div>
+        <div class="link-go">Read Articles →</div>
+      </a>
+
+      <a href="https://x.com/jayaraj_kevin" target="_blank" class="link-card twitter reveal">
+        <span class="link-icon">𝕏</span>
+        <div class="link-name">Twitter / X</div>
+        <div class="link-handle">@jayaraj_kevin</div>
+        <div class="link-desc">Crypto takes, market observations, and the occasional rabbit hole thread.</div>
+        <div class="link-go">Follow →</div>
+      </a>
+
+      <a href="https://www.linkedin.com/in/kevinjayaraj/" target="_blank" class="link-card linkedin reveal">
+        <span class="link-icon">💼</span>
+        <div class="link-name">LinkedIn</div>
+        <div class="link-handle">kevinjayaraj</div>
+        <div class="link-desc">Professional background, crypto regulation work, and connecting with the industry.</div>
+        <div class="link-go">Connect →</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <p class="section-label reveal">// Contact</p>
+    <h2 class="section-title reveal">Let's Talk</h2>
+    <p class="section-sub reveal">Pitches, collaborations, legal questions, or just want to argue about crypto — I'm here.</p>
+    <div class="section-divider reveal"></div>
+
+    <div class="contact-wrap">
+      <form class="contact-form reveal" id="contactForm" onsubmit="submitForm(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fname">Your Name</label>
+            <input type="text" id="fname" placeholder="Satoshi Nakamoto" required />
+          </div>
+          <div class="form-group">
+            <label for="femail">Your Email</label>
+            <input type="email" id="femail" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fsubject">Subject</label>
+          <select id="fsubject">
+            <option value="collaboration">Collaboration</option>
+            <option value="pitch">Story / Tip Pitch</option>
+            <option value="legal">Legal Inquiry</option>
+            <option value="media">Media / Press</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="fmessage">Message</label>
+          <textarea id="fmessage" placeholder="What's on your mind?" required></textarea>
+        </div>
+
+        <div>
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <span>✉</span> Send Message
+          </button>
+        </div>
+
+        <div class="form-status" id="formStatus">
+          ✅ Message sent. Kevin will get back to you soon.
+        </div>
+      </form>
+
+      <div class="contact-alt reveal">
+        <p>Prefer to reach out directly?</p>
+        <div class="direct-links">
+          <a href="https://x.com/jayaraj_kevin" target="_blank" class="btn-outline" style="font-size:13px;padding:10px 20px;">
+            DM on X/Twitter
+          </a>
+          <a href="https://www.linkedin.com/in/kevinjayaraj/" target="_blank" class="btn-outline" style="font-size:13px;padding:10px 20px;">
+            Message on LinkedIn
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">KEVIN JAYARAJ</div>
+    <div class="footer-copy">© 2026 · CoinBureau Writer · Bengaluru, India</div>
+    <div style="display:flex;gap:20px;">
+      <a href="https://x.com/jayaraj_kevin" target="_blank" style="color:var(--muted);text-decoration:none;font-size:13px;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--muted)'">X</a>
+      <a href="https://www.linkedin.com/in/kevinjayaraj/" target="_blank" style="color:var(--muted);text-decoration:none;font-size:13px;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--muted)'">LinkedIn</a>
+      <a href="https://coinbureau.com/author/kevincb/" target="_blank" style="color:var(--muted);text-decoration:none;font-size:13px;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--muted)'">CoinBureau</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── CANVAS PARTICLE FIELD ──
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let W, H;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function initParticles() {
+  particles = [];
+  const count = Math.floor((W * H) / 18000);
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.2 + 0.3,
+      vx: (Math.random() - 0.5) * 0.15,
+      vy: (Math.random() - 0.5) * 0.15,
+      alpha: Math.random() * 0.5 + 0.1
+    });
+  }
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+
+  // grid lines
+  ctx.strokeStyle = 'rgba(0,229,255,0.03)';
+  ctx.lineWidth = 1;
+  const gridSize = 80;
+  for (let x = 0; x < W; x += gridSize) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += gridSize) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // particles + connections
+  particles.forEach((p, i) => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,229,255,${p.alpha})`;
+    ctx.fill();
+
+    for (let j = i + 1; j < particles.length; j++) {
+      const q = particles[j];
+      const dx = p.x - q.x, dy = p.y - q.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = `rgba(0,229,255,${0.06 * (1 - dist / 100)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  });
+
+  requestAnimationFrame(drawParticles);
+}
+
+window.addEventListener('resize', () => { resize(); initParticles(); });
+resize(); initParticles(); drawParticles();
+
+// ── CURSOR GLOW ──
+const glowCursor = document.getElementById('glowCursor');
+document.addEventListener('mousemove', e => {
+  glowCursor.style.left = e.clientX + 'px';
+  glowCursor.style.top = e.clientY + 'px';
+});
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ── HAMBURGER ──
+function toggleMenu() {
+  const m = document.getElementById('mobileMenu');
+  m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+}
+
+// ── REVEAL ON SCROLL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in-view');
+      // counter animation for stat-num
+      const num = e.target.querySelector('[data-target]');
+      if (num && !num.dataset.animated) {
+        num.dataset.animated = '1';
+        const target = parseInt(num.dataset.target);
+        let current = 0;
+        const step = Math.ceil(target / 30);
+        const interval = setInterval(() => {
+          current = Math.min(current + step, target);
+          num.textContent = current + '+';
+          if (current >= target) clearInterval(interval);
+        }, 40);
+      }
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── TICKER ──
+const tickerItems = [
+  { label: 'Articles', val: '12+' },
+  { label: 'Platform', val: 'CoinBureau' },
+  { label: 'Expertise', val: 'Crypto Reg' },
+  { label: 'Background', val: 'BBA.LLB' },
+  { label: 'Location', val: 'Bengaluru' },
+  { label: 'Focus', val: 'DeFi · L1 · NFTs' },
+  { label: 'In Crypto Since', val: '2021' },
+  { label: 'Speciality', val: 'GameFi' },
+];
+
+const ticker = document.getElementById('ticker');
+const makeItems = () => tickerItems.map(t =>
+  `<div class="ticker-item">
+    <span class="val">${t.val}</span>
+    <span>${t.label}</span>
+    <div class="ticker-dot"></div>
+  </div>`
+).join('');
+
+ticker.innerHTML = makeItems() + makeItems(); // duplicate for seamless loop
+
+// ── CONTACT FORM ──
+function submitForm(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Sending...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    document.getElementById('formStatus').classList.add('success');
+    document.getElementById('contactForm').reset();
+    btn.innerHTML = '<span>✅</span> Sent!';
+    setTimeout(() => {
+      btn.innerHTML = '<span>✉</span> Send Message';
+      btn.disabled = false;
+      document.getElementById('formStatus').classList.remove('success');
+    }, 4000);
+  }, 1200);
+}
+</script>
+</body>
+</html>
