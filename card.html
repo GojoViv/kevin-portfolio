@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kevin Jayaraj — Business Card</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080C14;
+      --cyan: #00e5ff;
+      --gold: #c9a84c;
+      --white: #f0f4ff;
+      --muted: #6b7a99;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: #0d1220;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      padding: 40px 20px;
+    }
+
+    .page-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .cards-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .card-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      align-self: flex-start;
+      margin-bottom: 4px;
+    }
+
+    /* Business card: 3.5 × 2 inches @ 96dpi = 336 × 192px. Scale up 2.5× for screen quality */
+    .card {
+      width: 840px;
+      height: 480px;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,229,255,0.08);
+    }
+
+    /* ── FRONT ── */
+    .card-front {
+      background: linear-gradient(135deg, #080C14 0%, #0d1830 50%, #060A10 100%);
+    }
+
+    /* Grid overlay */
+    .card-front::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+    }
+
+    /* Glow orb */
+    .card-front::after {
+      content: '';
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, transparent 70%);
+      z-index: 0;
+    }
+
+    .front-content {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      align-items: stretch;
+    }
+
+    /* Left section */
+    .front-left {
+      flex: 1;
+      padding: 52px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .front-top {}
+
+    .kj-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      opacity: 0.7;
+    }
+
+    .front-name {
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+
+    .front-name .accent { color: var(--cyan); }
+    .front-name .gold { color: var(--gold); }
+
+    .front-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.6;
+    }
+
+    .front-bottom {}
+
+    .front-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .front-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: rgba(240,244,255,0.55);
+    }
+
+    .front-link .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    /* Right section — QR */
+    .front-right {
+      width: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      border-left: 1px solid rgba(0,229,255,0.08);
+      background: rgba(0,229,255,0.02);
+      padding: 40px 32px;
+    }
+
+    .qr-frame {
+      width: 140px;
+      height: 140px;
+      border-radius: 12px;
+      background: #f0f4ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      box-shadow: 0 0 0 1px rgba(0,229,255,0.3), 0 8px 24px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+    }
+
+    /* Corner accents on QR frame */
+    .qr-corner {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--cyan);
+      border-style: solid;
+    }
+    .qr-corner.tl { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+    .qr-corner.tr { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
+    .qr-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
+    .qr-corner.br { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+
+    .qr-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* ── BACK ── */
+    .card-back {
+      background: linear-gradient(135deg, #060A10 0%, #0a1220 50%, #080C14 100%);
+    }
+
+    .back-content {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 52px 64px;
+      position: relative;
+    }
+
+    /* Accent line */
+    .back-content::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--gold), transparent);
+    }
+
+    .back-content::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--cyan), transparent);
+    }
+
+    .back-left {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .back-tagline {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--white);
+      letter-spacing: -0.02em;
+      max-width: 380px;
+    }
+
+    .back-tagline em {
+      color: var(--cyan);
+      font-style: normal;
+    }
+
+    .back-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 360px;
+    }
+
+    .back-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,229,255,0.2);
+      color: var(--cyan);
+      background: rgba(0,229,255,0.05);
+    }
+
+    .pill.gold {
+      border-color: rgba(201,168,76,0.3);
+      color: var(--gold);
+      background: rgba(201,168,76,0.05);
+    }
+
+    .back-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .back-monogram {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,229,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,229,255,0.03);
+      position: relative;
+    }
+
+    .back-monogram::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,0.15);
+    }
+
+    .monogram-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: -0.05em;
+    }
+
+    .back-website {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-align: right;
+    }
+
+    /* ── PRINT BUTTON ── */
+    .actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary { background: var(--cyan); color: #080C14; }
+    .btn-primary:hover { background: #00b8cc; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid rgba(0,229,255,0.2);
+    }
+
+    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      max-width: 600px;
+    }
+
+    /* ── PRINT STYLES ── */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+        gap: 0;
+      }
+      .page-label, .actions, .note, .card-label { display: none; }
+      .cards-wrap { gap: 0; }
+      .card {
+        width: 3.5in;
+        height: 2in;
+        border-radius: 0;
+        page-break-after: always;
+        box-shadow: none;
+      }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .card { width: 100%; max-width: 560px; height: auto; aspect-ratio: 3.5/2; }
+      .front-name { font-size: clamp(28px, 6vw, 52px); }
+      .front-right { width: 160px; }
+      .qr-frame { width: 100px; height: 100px; }
+      .front-left { padding: 32px 28px; }
+      .back-content { padding: 32px 36px; }
+      .back-tagline { font-size: clamp(16px, 4vw, 28px); }
+    }
+  </style>
+</head>
+<body>
+
+<p class="page-label">// Kevin Jayaraj — Business Card</p>
+
+<div class="cards-wrap">
+
+  <!-- FRONT -->
+  <p class="card-label">Front</p>
+  <div class="card card-front">
+    <div class="front-content">
+      <div class="front-left">
+        <div class="front-top">
+          <div class="kj-logo">KJ</div>
+          <div class="front-name">Kevin<br><span class="accent">Jaya</span><span class="gold">raj</span></div>
+          <div class="front-title">
+            Crypto Writer · CoinBureau<br>
+            Legal · BBA.LLB · Bengaluru
+          </div>
+        </div>
+        <div class="front-bottom">
+          <div class="front-links">
+            <div class="front-link"><span class="dot"></span>@jayaraj_kevin</div>
+            <div class="front-link"><span class="dot"></span>linkedin.com/in/kevinjayaraj</div>
+            <div class="front-link"><span class="dot"></span>coinbureau.com/author/kevincb</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="front-right">
+        <div class="qr-frame">
+          <div class="qr-corner tl"></div>
+          <div class="qr-corner tr"></div>
+          <div class="qr-corner bl"></div>
+          <div class="qr-corner br"></div>
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://kevin-portfolio-khaki.vercel.app&color=050810&bgcolor=f0f4ff&qzone=1&format=png&ecc=H"
+            alt="QR Code"
+          />
+        </div>
+        <div class="qr-label">Scan to<br>visit portfolio</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACK -->
+  <p class="card-label" style="margin-top:16px;">Back</p>
+  <div class="card card-back">
+    <div class="back-content">
+      <div class="back-left">
+        <div class="back-tagline">
+          Making <em>crypto</em><br>make sense.
+        </div>
+        <div class="back-sub">
+          Deep dives on DeFi, Layer 1s, GameFi, and regulation — for people who actually want to understand the space.
+        </div>
+        <div class="back-pills">
+          <span class="pill">Crypto Regulation</span>
+          <span class="pill">DeFi</span>
+          <span class="pill">Layer 1s</span>
+          <span class="pill">NFTs</span>
+          <span class="pill gold">BBA.LLB</span>
+          <span class="pill gold">CoinBureau</span>
+        </div>
+      </div>
+
+      <div class="back-right">
+        <div class="back-monogram">
+          <span class="monogram-text">KJ</span>
+        </div>
+        <div class="back-website">
+          kevin-portfolio-khaki<br>.vercel.app
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" onclick="window.print()">🖨 Print Card</button>
+  <a href="index.html" class="btn btn-outline">← Portfolio</a>
+</div>
+
+<p class="note">
+  Standard business card size (3.5 × 2 in). Use glossy card stock for best results.
+  QR code links directly to your portfolio.
+</p>
+
+</body>
+</html>
